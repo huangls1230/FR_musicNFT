@@ -8,7 +8,8 @@
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
-    "read": "hardhat run scripts/read.cjs"
+    "read": "hardhat run scripts/read.cjs",
+    "issue": "hardhat run scripts/issue.cjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.1.2",
