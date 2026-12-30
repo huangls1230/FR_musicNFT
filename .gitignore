@@ -1,0 +1,12 @@
+node_modules/
+artifacts/
+cache/
+dist/
+coverage/
+.DS_Store
+.env*
+*.log
+*.pem
+*.key
+*.local.json
+.playwright/
