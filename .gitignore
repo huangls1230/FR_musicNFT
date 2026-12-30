@@ -10,3 +10,5 @@ coverage/
 *.key
 *.local.json
 .playwright/
+test-results/
+playwright-report/

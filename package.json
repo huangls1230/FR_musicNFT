@@ -10,13 +10,21 @@
     "test": "hardhat test",
     "read": "hardhat run scripts/read.cjs",
     "issue": "hardhat run scripts/issue.cjs",
-    "gift": "hardhat run scripts/gift.cjs"
+    "gift": "hardhat run scripts/gift.cjs",
+    "dev": "hardhat compile && node scripts/dev.cjs",
+    "build": "vite build web",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.1.2",
     "@openzeppelin/contracts": "5.4.0",
+    "@playwright/test": "1.56.1",
     "ethers": "6.15.0",
     "hardhat": "2.28.6",
-    "solc": "0.8.28"
+    "lucide-react": "0.552.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "solc": "0.8.28",
+    "vite": "7.3.8"
   }
 }
