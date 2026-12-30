@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  BadgeCheck, Library, AudioLines, Ticket, ArrowUpRight, ArrowLeftRight, Check, ChevronDown, CircleAlert, CircleCheck,
+  Bot, BadgeCheck, Library, AudioLines, Ticket, ArrowUpRight, ArrowLeftRight, Check, ChevronDown, CircleAlert, CircleCheck,
   Clock3, History, Info, Plus, RefreshCw, ScanLine, Send, TicketCheck, X, Settings2, UserRound
 } from "lucide-react";
 import { connect, snapshot, submit, explain, number, short, roles } from "./chain";
 import Poster from "./Poster";
+
 import Vault, { Summary } from "./Vault";
 import "./style.css";
+
+const Assistant = React.lazy(() => import("./Assistant.jsx"));
 
 function Dialog({title, close, children}) {
   const ref = useRef();
@@ -152,6 +155,10 @@ function App({session}) {
   const [data,setData] = useState(null);
   const [page,setPage] = useState("我的票夹");
   const [student,setStudent] = useState(1);
+  const [logs,setLogs] = useState({});
+  function save(who, item) {
+    setLogs(previous=>({...previous,[who]:[item,...(previous[who]??[])].slice(0,10)}));
+  }
   const [menu,setMenu] = useState(false);
   const [modal,open] = useState(null);
   const [busy,setBusy] = useState(false);
@@ -214,7 +221,9 @@ function App({session}) {
     </div></header>
     <main className="wrap">
       <div className="line heading"><h1>{page}</h1>
-        <button className="link" disabled={busy} onClick={async()=>{await refresh();notify("已重新读取链上记录");}}><RefreshCw/>刷新</button>
+        <div className="tools">
+        {(role===1 || role===2) && <button className="ai" disabled={busy} onClick={()=>open({ai:true})}><Bot/>AI 客服</button>}
+        <button className="link" disabled={busy} onClick={async()=>{await refresh();notify("已重新读取链上记录");}}><RefreshCw/>刷新</button></div>
       </div>
       {page==="我的票夹" && (unused.length ? unused.map(t=><Pass key={t.key} t={t} ctx={ctx}/>) :
         <Empty>当前没有未使用的门票。已用票根可在 NFT 仓库查看。</Empty>)}
@@ -225,7 +234,11 @@ function App({session}) {
           <Activity ctx={ctx}/>{page==="我的票夹" && <Summary ctx={ctx}/>}
         </div>}
     </main>
-    {modal && <Details ctx={ctx} modal={modal} close={()=>open(null)}/>}
+    {modal?.ai ? <Dialog title="AI 票务客服" close={()=>open(null)}>
+      <React.Suspense fallback={<p>正在打开客服…</p>}>
+        <Assistant ctx={ctx} logs={logs[role]??[]} save={save}/>
+      </React.Suspense>
+    </Dialog> : modal && <Details ctx={ctx} modal={modal} close={()=>open(null)}/>}
     {(busy||notice) && <div className="toast" role="status">{busy?"等待本地链确认…":notice}</div>}
   </>;
 }

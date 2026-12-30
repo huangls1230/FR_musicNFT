@@ -15,6 +15,23 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   await click("门票详情");
   await expect(page.getByRole("dialog")).toContainText("ERC-721");
   await click("关闭");
+  async function checkReply(question,expected) {
+    await click(question);
+    await expect(page.locator(".reply").first()).toContainText(expected);
+  }
+  await click("AI 客服");
+  await checkReply("我的票还能用吗？","还没有工牌");
+  await click("关闭");
+  await click("主办方");
+  await click("签发工牌");
+  await receipt("签发工牌成功");
+  await click("我的票夹");
+  await click("AI 客服");
+  await checkReply("我的票还能用吗？","尚未使用");
+  await checkReply("帮我核销","未调用工具");
+  await page.getByLabel("选择门票").selectOption({index:1});
+  await checkReply("我的票还能用吗？","只适用于落日回声");
+  await click("关闭");
   await click("转赠");
   await click("确认转赠");
   await receipt("已转赠给学生乙");
@@ -23,6 +40,14 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   await click("检票台");
   await expect(page.getByText("等待出示").first()).toBeDisabled();
   await click("我的票夹");
+  await click("主办方");
+  await click("停用工牌");
+  await receipt("停用工牌成功");
+  await click("我的票夹");
+  await click("AI 客服");
+  await expect(page.locator(".reply")).toHaveCount(0);
+  await checkReply("我的票还能用吗？","已停用");
+  await click("关闭");
   await click("出示门票");
   await receipt("出示成功");
   await click("检票台");
@@ -37,10 +62,6 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   await expect(page.getByRole("dialog")).toContainText("核销时间");
   await click("关闭");
   await click("主办方");
-  await click("签发工牌");
-  await receipt("签发工牌成功");
-  await click("停用工牌");
-  await receipt("停用工牌成功");
   await click("恢复工牌");
   await receipt("恢复工牌成功");
   await page.getByLabel("票号").fill("7");
@@ -49,6 +70,9 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   await click("发放门票");
   await receipt("已发给学生甲");
   await click("我的票夹");
+  await click("AI 客服");
+  await checkReply("我的票还能用吗？","已使用");
+  await click("关闭");
   await click("学生乙");
   await page.locator(".menu button").filter({hasText:"学生甲"}).click();
   await expect(page.locator(".serial")).toContainText("009");
