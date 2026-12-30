@@ -2,8 +2,8 @@ const { ethers } = require("hardhat");
 
 // 第 15–16 次课。让学生先猜每次调用后 ownerOf 和 getApproved 各会返回谁。
 async function main() {
-  const [, a, b] = await ethers.getSigners();
-  const ticket = await ethers.deployContract("FestivalTicket", [1]);
+  const [, a, b, gate] = await ethers.getSigners();
+  const ticket = await ethers.deployContract("FestivalTicket", [1, gate.address]);
   await ticket.waitForDeployment();
   async function inspect(step, tx) {
     await tx.wait();

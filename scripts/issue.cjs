@@ -2,8 +2,8 @@
 const { ethers } = require("hardhat");
 
 async function main() {
-  const [org, a] = await ethers.getSigners();
-  const ticket = await ethers.deployContract("FestivalTicket", [1]);
+  const [org, a, , gate] = await ethers.getSigners();
+  const ticket = await ethers.deployContract("FestivalTicket", [1, gate.address]);
   await ticket.waitForDeployment();
   const tx = await ticket.connect(org).issue(a.address, 7);
   const receipt = await tx.wait();
