@@ -11,4 +11,7 @@ async function main() {
   console.log("007 持有人", await ticket.ownerOf(7));
   console.log("Transfer", receipt.logs[0].args);
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

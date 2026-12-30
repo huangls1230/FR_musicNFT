@@ -12,7 +12,8 @@ describe("第 15–16 次课 · 授权与转赠", () => {
     assert.equal(await ticket.getApproved(7), b.address);
     await wallet.approve(ethers.ZeroAddress, 7);
     await assert.rejects(
-      ticket.connect(b).transferFrom(a.address, b.address, 7), /ERC721InsufficientApproval/
+      ticket.connect(b).transferFrom(a.address, b.address, 7),
+      /ERC721InsufficientApproval/
     );
     await wallet.safeTransferFrom(a.address, b.address, 7);
     assert.equal(await ticket.ownerOf(7), b.address);
@@ -27,7 +28,8 @@ describe("第 15–16 次课 · 授权与转赠", () => {
     await ticket.connect(a).safeTransferFrom(a.address, b.address, 7);
     assert.equal(await ticket.getApproved(7), ethers.ZeroAddress);
     await assert.rejects(
-      ticket.connect(a).transferFrom(b.address, a.address, 7), /ERC721InsufficientApproval/
+      ticket.connect(a).transferFrom(b.address, a.address, 7),
+      /ERC721InsufficientApproval/
     );
   });
 });

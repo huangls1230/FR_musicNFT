@@ -45,6 +45,6 @@ describe("第 24–26 次课 · 只读工牌", () => {
     await ticket.connect(a).present(7);
     await ticket.connect(gate).admit(7, a.address, 1);
     await badge.setActive(true);
-    assert.ok(await service.inspect(address, a.address, 7) > 0n);
+    assert.ok((await service.inspect(address, a.address, 7)) > 0n);
   });
 });

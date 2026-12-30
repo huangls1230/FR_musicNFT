@@ -7,6 +7,9 @@ describe("第 27–30 次课 · 模拟客服的工具边界", () => {
       // 空对象没有 provider。如果尝试访问链，结果就不会是这条拒绝记录。
       assert.equal((await ask({}, 1, {}, q)).status, "拒绝 · 未调用工具");
     }
-    assert.equal((await ask({accounts:["org","a","b"]}, 2, {holder:"a"}, "查票")).status, "拒绝 · 账户不符");
+    assert.equal(
+      (await ask({ accounts: ["org", "a", "b"] }, 2, { holder: "a" }, "查票")).status,
+      "拒绝 · 账户不符"
+    );
   });
 });

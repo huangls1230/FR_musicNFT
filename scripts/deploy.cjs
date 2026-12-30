@@ -15,7 +15,14 @@ async function deploy() {
     shows.push({ edition, name, title, date, place, theme, address: await ticket.getAddress() });
     return ticket;
   }
-  const sunset = await festival(1, "落日回声", "SUNSET ECHO", "2027.05.22  18:30", "校园东草坪", "sunset");
+  const sunset = await festival(
+    1,
+    "落日回声",
+    "SUNSET ECHO",
+    "2027.05.22  18:30",
+    "校园东草坪",
+    "sunset"
+  );
   await (await sunset.issue(a.address, 7)).wait();
   // 两场往届活动使用相同票号。用真实的本地交易形成样本，不在浏览器写死场数。
   const archived = [
@@ -28,10 +35,12 @@ async function deploy() {
     const request = await ticket.requests(7);
     await (await ticket.connect(gate).admit(7, a.address, request.serial)).wait();
   }
-  const accounts = [org, a, b, gate, agent].map(signer => signer.address);
+  const accounts = [org, a, b, gate, agent].map((signer) => signer.address);
   // 工牌只服务于本期活动，初始尚未发牌。主办方需要在页面明确发牌。
-  const badge = await new ContractFactory(staff.abi, staff.bytecode, org)
-    .deploy(shows[0].address, agent.address);
+  const badge = await new ContractFactory(staff.abi, staff.bytecode, org).deploy(
+    shows[0].address,
+    agent.address
+  );
   await badge.waitForDeployment();
   const service = { address: await badge.getAddress(), abi: staff.abi };
   provider.destroy();

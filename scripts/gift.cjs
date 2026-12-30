@@ -15,4 +15,7 @@ async function main() {
   await inspect("撤销授权", await wallet.approve(ethers.ZeroAddress, 7));
   await inspect("甲转给乙", await wallet.safeTransferFrom(a.address, b.address, 7));
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

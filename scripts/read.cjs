@@ -17,4 +17,7 @@ async function read() {
   assert.equal(holder, student.address);
   assert.equal(poster, false);
 }
-read().catch(error => { console.error(error); process.exitCode = 1; });
+read().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

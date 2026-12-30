@@ -48,14 +48,16 @@ describe("第 17–18 次课 · 一次入场", () => {
     await alice.safeTransferFrom(a.address, b.address, 7);
     await bob.approve(a.address, 7);
     await bob.present(7);
-    const attempts = await Promise.allSettled([1, 2].map(async () => {
-      const tx = await desk.admit(7, b.address, 1);
-      return tx.wait();
-    }));
-    assert.equal(attempts.filter(r => r.status === "fulfilled").length, 1);
+    const attempts = await Promise.allSettled(
+      [1, 2].map(async () => {
+        const tx = await desk.admit(7, b.address, 1);
+        return tx.wait();
+      })
+    );
+    assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 1);
     assert.equal((await ticket.queryFilter(ticket.filters.Admitted())).length, 1);
     assert.equal(await ticket.ownerOf(7), b.address);
-    assert.ok(await ticket.admittedAt(7) > 0n);
+    assert.ok((await ticket.admittedAt(7)) > 0n);
     assert.equal((await ticket.requests(7)).serial, 0n);
     await assert.rejects(desk.admit(7, b.address, 1), /AlreadyUsed/);
     await assert.rejects(bob.present(7), /AlreadyUsed/);
