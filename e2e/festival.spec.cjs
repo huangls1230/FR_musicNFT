@@ -37,6 +37,12 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   await expect(page.getByRole("dialog")).toContainText("核销时间");
   await click("关闭");
   await click("主办方");
+  await click("签发工牌");
+  await receipt("签发工牌成功");
+  await click("停用工牌");
+  await receipt("停用工牌成功");
+  await click("恢复工牌");
+  await receipt("恢复工牌成功");
   await page.getByLabel("票号").fill("7");
   await expect(page.getByRole("alert")).toContainText("已发行");
   await page.getByLabel("票号").fill("9");

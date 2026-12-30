@@ -12,7 +12,8 @@ export async function connect() {
   const shows = config.shows.map(s => ({
     ...s, contract: new Contract(s.address, config.abi, provider)
   }));
-  return { ...config, provider, shows };
+  const badge = new Contract(config.service.address, config.service.abi, provider);
+  return { ...config, provider, shows, badge };
 }
 
 // 首先固定读取的区块，再从事件定位票号。用同一区块的 ownerOf 和 admittedAt 裁定状态。
@@ -45,7 +46,10 @@ export async function snapshot(session) {
       });
     return { tickets, history };
   }));
+  const issued = await session.badge.balanceOf(accounts[4], options) === 1n;
+  const active = issued && await session.badge.active(options);
   return {
+    duty: { issued, active },
     block: blockTag, tickets: results.flatMap(s => s.tickets),
     history: results.flatMap(s => s.history).sort((a, b) => b.block - a.block)
   };

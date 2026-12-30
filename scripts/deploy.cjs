@@ -1,4 +1,5 @@
 const { JsonRpcProvider, ContractFactory } = require("ethers");
+const staff = require("../artifacts/contracts/AgentBadge.sol/AgentBadge.json");
 const artifact = require("../artifacts/contracts/FestivalTicket.sol/FestivalTicket.json");
 
 async function deploy() {
@@ -28,7 +29,12 @@ async function deploy() {
     await (await ticket.connect(gate).admit(7, a.address, request.serial)).wait();
   }
   const accounts = [org, a, b, gate, agent].map(signer => signer.address);
+  // 工牌只服务于本期活动，初始尚未发牌。主办方需要在页面明确发牌。
+  const badge = await new ContractFactory(staff.abi, staff.bytecode, org)
+    .deploy(shows[0].address, agent.address);
+  await badge.waitForDeployment();
+  const service = { address: await badge.getAddress(), abi: staff.abi };
   provider.destroy();
-  return { rpc, accounts, shows, abi: artifact.abi };
+  return { rpc, service, accounts, shows, abi: artifact.abi };
 }
 module.exports = { deploy };

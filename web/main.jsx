@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Library, AudioLines, Ticket, ArrowUpRight, ArrowLeftRight, Check, ChevronDown, CircleAlert, CircleCheck,
+  BadgeCheck, Library, AudioLines, Ticket, ArrowUpRight, ArrowLeftRight, Check, ChevronDown, CircleAlert, CircleCheck,
   Clock3, History, Info, Plus, RefreshCw, ScanLine, Send, TicketCheck, X, Settings2, UserRound
 } from "lucide-react";
 import { connect, snapshot, submit, explain, number, short, roles } from "./chain";
@@ -100,6 +100,20 @@ function Organizer({ctx}) {
       <button className="primary" disabled={busy || duplicate}><Plus/>发放门票</button>
     </form>
     {duplicate && <p role="alert">本场已发行该票号，请换一个号码。</p>}
+  </section>;
+}
+
+function Staff({ctx}) {
+  const {session, data:{duty}, busy, transact} = ctx;
+  const action = !duty.issued ? "签发工牌" : duty.active ? "停用工牌" : "恢复工牌";
+  return <section className="panel staff">
+    <div className="line"><h2><BadgeCheck/>AI 客服工牌</h2>
+      <span className="state">{!duty.issued ? "未发牌" : duty.active ? "在岗" : "已停用"}</span></div>
+    <p>服务范围为「{session.shows[0].name}」本人查票。工牌锁定，不可转让。停牌不影响人工检票。</p>
+    <small>客服账户　<code>{session.accounts[4]}</code></small>
+    <small>工牌合约　<code>{session.service.address}</code></small>
+    <button disabled={busy} className={duty.active?"":"primary"} onClick={()=>transact(session.badge,0,
+      duty.issued?"setActive":"issue",duty.issued?[!duty.active]:[], action+"成功")}>{action}</button>
   </section>;
 }
 
@@ -205,7 +219,7 @@ function App({session}) {
       {page==="我的票夹" && (unused.length ? unused.map(t=><Pass key={t.key} t={t} ctx={ctx}/>) :
         <Empty>当前没有未使用的门票。已用票根可在 NFT 仓库查看。</Empty>)}
       {page==="检票台" && <Gate ctx={ctx}/>}
-      {page==="主办方" && <Organizer ctx={ctx}/>}
+      {page==="主办方" && <><Organizer ctx={ctx}/><Staff ctx={ctx}/></>}
       {page==="NFT 仓库" ? <Vault key={student} ctx={ctx}/> :
         <div className={"below "+(page==="我的票夹"?"wallet":"")}>
           <Activity ctx={ctx}/>{page==="我的票夹" && <Summary ctx={ctx}/>}

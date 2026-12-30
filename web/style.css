@@ -152,3 +152,4 @@ input,select{width:100%;min-width:110px;color:#fff;font-size:15px;height:47px}
 @media(max-width:990px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.wallet .activity{padding:22px 16px}}
 @media(max-width:790px){.wallet{grid-template-columns:1fr}.summary{grid-row:1;min-height:0;padding:20px}.covers{left:62%;bottom:0;right:0;height:70%}.vaultHero>svg{opacity:.12}.gallery{gap:14px}.filters button{padding:6px 11px;font-size:13px}.gallery .labels{padding:13px}}
 @media(max-width:530px){.gallery{grid-template-columns:1fr}.covers{top:42%;left:56%}.summary .muted{font-size:12px}.collectionCount{font-size:16px}}
+.staff,.staff button{margin-top:20px}.staff small{margin-top:5px}
