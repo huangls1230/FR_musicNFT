@@ -9,7 +9,8 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "read": "hardhat run scripts/read.cjs",
-    "issue": "hardhat run scripts/issue.cjs"
+    "issue": "hardhat run scripts/issue.cjs",
+    "gift": "hardhat run scripts/gift.cjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.1.2",
