@@ -16,6 +16,17 @@ async function deploy() {
   }
   const sunset = await festival(1, "落日回声", "SUNSET ECHO", "2027.05.22  18:30", "校园东草坪", "sunset");
   await (await sunset.issue(a.address, 7)).wait();
+  // 两场往届活动使用相同票号。用真实的本地交易形成样本，不在浏览器写死场数。
+  const archived = [
+    await festival(2, "蓝调海岸", "BLUE COAST", "2026.10.17  19:00", "校园小剧场", "ocean"),
+    await festival(3, "春日来信", "SPRING MAIL", "2026.04.18  17:30", "校园南广场", "bloom"),
+  ];
+  for (const ticket of archived) {
+    await (await ticket.issue(a.address, 7)).wait();
+    await (await ticket.connect(a).present(7)).wait();
+    const request = await ticket.requests(7);
+    await (await ticket.connect(gate).admit(7, a.address, request.serial)).wait();
+  }
   const accounts = [org, a, b, gate, agent].map(signer => signer.address);
   provider.destroy();
   return { rpc, accounts, shows, abi: artifact.abi };

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AudioLines, Ticket, ArrowUpRight, ArrowLeftRight, Check, ChevronDown, CircleAlert, CircleCheck,
+  Library, AudioLines, Ticket, ArrowUpRight, ArrowLeftRight, Check, ChevronDown, CircleAlert, CircleCheck,
   Clock3, History, Info, Plus, RefreshCw, ScanLine, Send, TicketCheck, X, Settings2, UserRound
 } from "lucide-react";
 import { connect, snapshot, submit, explain, number, short, roles } from "./chain";
 import Poster from "./Poster";
+import Vault, { Summary } from "./Vault";
 import "./style.css";
 
 function Dialog({title, close, children}) {
@@ -57,7 +58,7 @@ function Activity({ctx}) {
   return <section className="activity panel">
     <div className="line"><h2><History/>最近动态</h2><span className="muted">区块 #{data.block}</span></div>
     {!list.length && <p>还没有门票记录</p>}
-    {list.slice(0,5).map(row=><button className="event" key={row.hash} onClick={()=>open({record:row})}>
+    {list.slice(0,3).map(row=><button className="event" key={row.hash} onClick={()=>open({record:row})}>
       <span className="eventIcon">{row.action==="转赠门票" ? <ArrowLeftRight/> : <Ticket/>}</span>
       <span><b>{row.action}</b><small>{row.show.name} · #{number(row.id)}</small></span>
       <code>{short(row.hash)}</code><ArrowUpRight/>
@@ -175,8 +176,9 @@ function App({session}) {
   }
   function go(next) { setPage(next); setMenu(false); open(null); notify(""); }
   const mine = data?.tickets.filter(t=>t.owner===student).sort((a,b)=>a.used-b.used) ?? [];
+  const unused = mine.filter(t=>!t.used);
   const ctx = {session,role,data,now,open,busy,transact,mine,go};
-  const pages = [["我的票夹",Ticket],["检票台",ScanLine],["主办方",Settings2]];
+  const pages = [["我的票夹",Ticket],["NFT 仓库",Library],["检票台",ScanLine],["主办方",Settings2]];
   if (offline) return <Problem/>;
   if (!data) return <p className="loading">正在读取门票…</p>;
   return <>
@@ -200,11 +202,14 @@ function App({session}) {
       <div className="line heading"><h1>{page}</h1>
         <button className="link" disabled={busy} onClick={async()=>{await refresh();notify("已重新读取链上记录");}}><RefreshCw/>刷新</button>
       </div>
-      {page==="我的票夹" && (mine.length ? mine.map(t=><Pass key={t.key} t={t} ctx={ctx}/>) :
-        <Empty>票夹里还没有门票。可前往主办方发票，或请同学转赠。</Empty>)}
+      {page==="我的票夹" && (unused.length ? unused.map(t=><Pass key={t.key} t={t} ctx={ctx}/>) :
+        <Empty>当前没有未使用的门票。已用票根可在 NFT 仓库查看。</Empty>)}
       {page==="检票台" && <Gate ctx={ctx}/>}
       {page==="主办方" && <Organizer ctx={ctx}/>}
-      <div className="below"><Activity ctx={ctx}/></div>
+      {page==="NFT 仓库" ? <Vault key={student} ctx={ctx}/> :
+        <div className={"below "+(page==="我的票夹"?"wallet":"")}>
+          <Activity ctx={ctx}/>{page==="我的票夹" && <Summary ctx={ctx}/>}
+        </div>}
     </main>
     {modal && <Details ctx={ctx} modal={modal} close={()=>open(null)}/>}
     {(busy||notice) && <div className="toast" role="status">{busy?"等待本地链确认…":notice}</div>}

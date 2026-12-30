@@ -6,6 +6,12 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   const receipt = text => expect(page.getByRole("status")).toContainText(text);
   await page.goto("/");
   await expect(page.locator(".serial")).toContainText("007");
+  await click("NFT 仓库");
+  await expect(page.locator(".vaultHero")).toContainText("已参加 2 场");
+  await expect(page.locator(".gallery button")).toHaveCount(3);
+  await click("纪念票根 2");
+  await expect(page.locator(".gallery button")).toHaveCount(2);
+  await click("我的票夹");
   await click("门票详情");
   await expect(page.getByRole("dialog")).toContainText("ERC-721");
   await click("关闭");
@@ -24,6 +30,12 @@ test("学生转赠、检票员确认、主办方发票", async ({page}) => {
   await click("确认核销");
   await receipt("核销成功");
   await expect(page.getByRole("button",{name:"已核销"}).first()).toBeDisabled();
+  await click("NFT 仓库");
+  await expect(page.locator(".vaultHero")).toContainText("已参加 1 场");
+  await expect(page.locator(".gallery button")).toHaveCount(1);
+  await page.locator(".gallery button").click();
+  await expect(page.getByRole("dialog")).toContainText("核销时间");
+  await click("关闭");
   await click("主办方");
   await page.getByLabel("票号").fill("7");
   await expect(page.getByRole("alert")).toContainText("已发行");
